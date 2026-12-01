@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #222; }
+  .lesson-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .lesson-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1d6387;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px 18px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .lesson-btn:hover { background: #164e6b; }
+
+  .mastery-box {
+    width: 240px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .red     { background: #fee2e2; color: #991b1b; }
+  .orange  { background: #ffedd5; color: #9a3412; }
+  .yellow  { background: #fef08a; color: #854d0e; }
+  .green   { background: #dcfce7; color: #166534; }
+  .neutral { background: #f3f4f6; color: #4b5563; }
+
+  .check-btn {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #222;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+  .check-btn:hover { background: #f9fafb; }
+
+  .hint {
+    font-size: 13px;
+    color: #4b5563;
+    margin: 0 0 14px 0;
+  }
+
+  @media (max-width: 600px) {
+    .lesson-row { flex-direction: column; gap: 6px; }
+    .mastery-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lessons-list"></div>
+
+<script>
+const LESSONS = [
+  { id: "lesson1", label: "Lesson 1: Budgeting Basics", url: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-1" },
+  { id: "lesson2", label: "Lesson 2: Managing Credit",  url: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-2" },
+  { id: "lesson3", label: "Lesson 3",                   url: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-3" },
+  { id: "lesson4", label: "Lesson 4",                   url: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-4" },
+  { id: "lesson5", label: "Lesson 5",                   url: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-5" }
+];
+
+function loadState() {
+  return JSON.parse(localStorage.getItem("finLitPlacementV3")) || { scores: null, done: {} };
+}
+
+function saveState(state) {
+  localStorage.setItem("finLitPlacementV3", JSON.stringify(state));
+}
+
+function toggleDone(id) {
+  const state = loadState();
+  state.done = state.done || {};
+  state.done[id] = !state.done[id];
+  saveState(state);
+  render();
+}
+
+function render() {
+  const state = loadState();
+  const container = document.getElementById("lessons-list");
+  let html = "";
+
+  if (!state.scores) {
+    html += '<p class="hint">Take the <b>Placement Exam</b> first to see your color-coded mastery boxes next to each lesson.</p>';
+  }
+
+  LESSONS.forEach(lesson => {
+    const hasScore = state.scores && state.scores[lesson.id] !== undefined;
+    const sc = hasScore ? state.scores[lesson.id] : null;
+    const isDone = !!(state.done && state.done[lesson.id]);
+
+    let cls = "neutral";
+    let text = "Not taken yet";
+
+    if (isDone) {
+      cls = "green";
+      text = hasScore ? `Mastered ✓ (${sc}/3)` : "Completed ✓";
+    } else if (sc === 3) {
+      cls = "green";
+      text = "3/3 – Mastered ✓";
+    } else if (sc === 2) {
+      cls = "yellow";
+      text = "2/3 – Almost There";
+    } else if (sc === 1) {
+      cls = "orange";
+      text = "1/3 – Review Needed";
+    } else if (sc === 0) {
+      cls = "red";
+      text = "0/3 – Start Here";
+    }
+
+    html += `
+      <div class="lesson-row">
+        <a class="lesson-btn" href="${lesson.url}" target="_blank" rel="noopener noreferrer">${lesson.label} ↗</a>
+        <div class="mastery-box ${cls}">
+          <span>${text}</span>
+          <button class="check-btn" onclick="toggleDone('${lesson.id}')">${isDone ? "Undo" : "Done ✓"}</button>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+window.addEventListener("storage", render);
+render();
+</script>
+</body>
+</html>
