@@ -14,7 +14,7 @@
   .opt-row.selected { border-color: #1d6387; background: #eff6ff; }
   .opt-letter { width: 24px; height: 24px; border-radius: 50%; background: #e5e7eb; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; }
   .opt-row.selected .opt-letter { background: #1d6387; color: #ffffff; }
-  .btn-main { background: #1d6387; color: #ffffff; border: none; border-radius: 4px; padding: 12px 20px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn-main { display: inline-block; text-align: center; text-decoration: none; background: #1d6387; color: #ffffff; border: none; border-radius: 4px; padding: 12px 20px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
   .btn-main:hover { background: #164e6b; }
   .tracker-card { border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
   .red { background: #fee2e2; }
@@ -24,6 +24,9 @@
   .neutral { background: #f3f4f6; }
   .btn-sm { display: inline-block; padding: 8px 14px; border: 1px solid #1d6387; background: #ffffff; color: #1d6387; text-decoration: none; cursor: pointer; border-radius: 4px; font-size: 13px; font-weight: 600; margin-right: 8px; margin-top: 6px; }
   .btn-sm:hover { background: #f0f9ff; }
+  .bottom-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+  .btn-lessons { display: inline-block; padding: 10px 18px; background: #1d6387; color: #ffffff; text-decoration: none; border-radius: 4px; font-size: 14px; font-weight: 600; }
+  .btn-lessons:hover { background: #164e6b; }
 </style>
 </head>
 <body>
@@ -34,15 +37,16 @@
 // ============================================================================
 // GROUP EDIT ZONE:
 // 1. Lessons 1 & 2 are filled out. Teammates can type in Qs for Lessons 3, 4, 5!
-// 2. Once the Google Site is Published, paste each page's URL into lessonUrl!
-//    (ans key: 0 = A, 1 = B, 2 = C, 3 = D)
+// 2. (ans key: 0 = A, 1 = B, 2 = C, 3 = D)
 // ============================================================================
+const LESSONS_PAGE_URL = "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons";
+
 const TOPICS = [
   {
     id: "lesson1",
     badge: "LESSON 1: BUDGETING",
     title: "Lesson 1: Budgeting Basics",
-    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-1", // Paste published Lesson 1 URL here
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-1",
     questions: [
       { q: '1. Which of the following is considered a "need" in a monthly budget?', opts: ["Streaming subscriptions", "Rent and basic groceries", "Eating out with friends", "Buying new video games"], ans: 1 },
       { q: "2. You earn $2,000 a month and plan to spend $1,100 on needs, $500 on wants, and $400 on savings. If your rent goes up by $100, how can you still save $400?", opts: ["Reduce your wants from $500 to $400", "Increase your wants from $500 to $600", "Stop paying your utility bills", "Keep all three amounts the same"], ans: 0 },
@@ -53,7 +57,7 @@ const TOPICS = [
     id: "lesson2",
     badge: "LESSON 2: MANAGING CREDIT",
     title: "Lesson 2: Managing Credit",
-    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-2", // Paste published Lesson 2 URL here
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-2",
     questions: [
       { q: "4. You have a credit card with a grace period and no unpaid balance from last month. How do you avoid paying interest on new purchases?", opts: ["Pay only the minimum amount due", "Keep your spending under the credit limit", "Pay the full statement balance by the due date", "Wait until the next month to pay"], ans: 2 },
       { q: "5. If you carry a credit card balance and only pay the minimum amount each month, what usually happens?", opts: ["Your balance is paid off in a few months", "The bank stops charging you interest", "It takes much longer to pay off and costs more in interest", "Your interest rate drops to 0%"], ans: 2 },
@@ -95,12 +99,6 @@ const TOPICS = [
   }
 ];
 
-const CAPSTONE = {
-  id: "tryit1",
-  title: "Practice What You've Learned (Try it 1)",
-  lessonUrl: "#" // Paste published "Try it 1" URL here
-};
-
 let state = JSON.parse(localStorage.getItem("finLitPlacementV3")) || { scores: null, done: {} };
 let picks = {};
 const LETTERS = ["A", "B", "C", "D"];
@@ -126,7 +124,7 @@ function render() {
     h += '<button class="btn-main" onclick="grade()">Submit Placement Test</button>';
     v.innerHTML = h;
   } else {
-    let h = '<div class="top-banner"><h2>Your Recommended Study Plan</h2></div><p style="font-size:14px;color:#4b5563;margin-top:0;">Use the <b>Lessons</b> menu at the top of the site to visit your highlighted lessons, then click <b>Mark Lesson Complete</b> here to turn them green.</p>';
+    let h = '<div class="top-banner"><h2>Your Recommended Study Plan</h2></div><p style="font-size:14px;color:#4b5563;margin-top:0;">Open your highlighted lessons below (or visit the <b>Lessons</b> page), then click <b>Mark Lesson Complete</b> to turn them green.</p>';
     TOPICS.forEach(t => {
       const sc = state.scores[t.id] || 0;
       const isDone = !!state.done[t.id];
@@ -138,23 +136,15 @@ function render() {
 
       h += '<div class="tracker-card ' + cls + '"><h3 style="margin:0 0 6px 0;">' + t.title + '</h3><p style="margin:0 0 8px 0;font-size:14px;">' + label + '</p>';
       if (t.lessonUrl && t.lessonUrl !== "#") {
-        h += '<a class="btn-sm" href="' + t.lessonUrl + '" target="_blank">Open ' + t.title + ' ↗</a>';
-      } else {
-        h += '<span style="font-size:12px;color:#374151;display:inline-block;margin-right:10px;">👉 Open <b>' + t.title.split(":")[0] + '</b> in the top <b>Lessons ⌄</b> menu</span>';
+        h += '<a class="btn-sm" href="' + t.lessonUrl + '" target="_blank" rel="noopener noreferrer">Open ' + t.title + ' ↗</a>';
       }
       h += '<button class="btn-sm" onclick="toggleDone(\'' + t.id + '\')">' + (isDone ? "Undo Complete" : "Mark Lesson Complete ✓") + '</button></div>';
     });
 
-    const capDone = !!state.done[CAPSTONE.id];
-    h += '<div class="tracker-card ' + (capDone ? "green" : "neutral") + '"><h3 style="margin:0 0 6px 0;">' + CAPSTONE.title + '</h3><p style="margin:0 0 8px 0;font-size:14px;">Once your recommended lessons are green, test your skills in a real-world scenario.</p>';
-    if (CAPSTONE.lessonUrl && CAPSTONE.lessonUrl !== "#") {
-      h += '<a class="btn-sm" href="' + CAPSTONE.lessonUrl + '" target="_blank">Open Try it 1 ↗</a>';
-    } else {
-      h += '<span style="font-size:12px;color:#374151;display:inline-block;margin-right:10px;">👉 Click <b>Try it 1</b> in the top navigation bar</span>';
-    }
-    h += '<button class="btn-sm" onclick="toggleDone(\'' + CAPSTONE.id + '\')">' + (capDone ? "Undo Complete" : "Mark Complete ✓") + '</button></div>';
-
-    h += '<button class="btn-sm" style="margin-top:10px;" onclick="resetAll()">Retake Placement Test / Reset</button>';
+    h += '<div class="bottom-actions">';
+    h += '<a class="btn-lessons" href="' + LESSONS_PAGE_URL + '" target="_blank" rel="noopener noreferrer">Go to Lessons Page ↗</a>';
+    h += '<button class="btn-sm" style="margin:0;" onclick="resetAll()">Retake Placement Test / Reset</button>';
+    h += '</div>';
     v.innerHTML = h;
   }
 }
