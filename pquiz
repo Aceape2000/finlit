@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #222222; line-height: 1.5; }
+  .top-banner { background: #37424a; color: #ffffff; padding: 14px 18px; border-radius: 6px; margin-bottom: 16px; }
+  .top-banner h2 { margin: 0; font-size: 20px; font-weight: 400; }
+  .q-card { border: 1px solid #d1d5db; border-radius: 8px; padding: 18px; margin-bottom: 16px; background: #ffffff; }
+  .pill { display: inline-block; background: #e0f2fe; color: #1d6387; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .q-title { font-size: 16px; font-weight: 700; margin: 0 0 12px 0; }
+  .opt-row { display: flex; align-items: center; border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+  .opt-row:hover { background: #f3f4f6; }
+  .opt-row.selected { border-color: #1d6387; background: #eff6ff; }
+  .opt-letter { width: 24px; height: 24px; border-radius: 50%; background: #e5e7eb; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; }
+  .opt-row.selected .opt-letter { background: #1d6387; color: #ffffff; }
+  .btn-main { background: #1d6387; color: #ffffff; border: none; border-radius: 4px; padding: 12px 20px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn-main:hover { background: #164e6b; }
+  .tracker-card { border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .red { background: #fee2e2; }
+  .orange { background: #ffedd5; }
+  .yellow { background: #fef08a; }
+  .green { background: #dcfce7; }
+  .neutral { background: #f3f4f6; }
+  .btn-sm { display: inline-block; padding: 8px 14px; border: 1px solid #1d6387; background: #ffffff; color: #1d6387; text-decoration: none; cursor: pointer; border-radius: 4px; font-size: 13px; font-weight: 600; margin-right: 8px; margin-top: 6px; }
+  .btn-sm:hover { background: #f0f9ff; }
+</style>
+</head>
+<body>
+
+<div id="view"></div>
+
+<script>
+// ============================================================================
+// GROUP EDIT ZONE:
+// 1. Lessons 1 & 2 are filled out. Teammates can type in Qs for Lessons 3, 4, 5!
+// 2. Once the Google Site is Published, paste each page's URL into lessonUrl!
+//    (ans key: 0 = A, 1 = B, 2 = C, 3 = D)
+// ============================================================================
+const TOPICS = [
+  {
+    id: "lesson1",
+    badge: "LESSON 1: BUDGETING",
+    title: "Lesson 1: Budgeting Basics",
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-1", // Paste published Lesson 1 URL here
+    questions: [
+      { q: '1. Which of the following is considered a "need" in a monthly budget?', opts: ["Streaming subscriptions", "Rent and basic groceries", "Eating out with friends", "Buying new video games"], ans: 1 },
+      { q: "2. You earn $2,000 a month and plan to spend $1,100 on needs, $500 on wants, and $400 on savings. If your rent goes up by $100, how can you still save $400?", opts: ["Reduce your wants from $500 to $400", "Increase your wants from $500 to $600", "Stop paying your utility bills", "Keep all three amounts the same"], ans: 0 },
+      { q: "3. What is the main purpose of an emergency fund?", opts: ["To pay for a planned vacation", "To cover unexpected costs like a car repair or medical bill", "To buy gifts during the holidays", "To pay for your regular monthly rent"], ans: 1 }
+    ]
+  },
+  {
+    id: "lesson2",
+    badge: "LESSON 2: MANAGING CREDIT",
+    title: "Lesson 2: Managing Credit",
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-2", // Paste published Lesson 2 URL here
+    questions: [
+      { q: "4. You have a credit card with a grace period and no unpaid balance from last month. How do you avoid paying interest on new purchases?", opts: ["Pay only the minimum amount due", "Keep your spending under the credit limit", "Pay the full statement balance by the due date", "Wait until the next month to pay"], ans: 2 },
+      { q: "5. If you carry a credit card balance and only pay the minimum amount each month, what usually happens?", opts: ["Your balance is paid off in a few months", "The bank stops charging you interest", "It takes much longer to pay off and costs more in interest", "Your interest rate drops to 0%"], ans: 2 },
+      { q: "6. Which habit helps you build a stronger credit score over time?", opts: ["Making your debt payments on time every month", "Maxing out your credit card every month", "Applying for five new credit cards at once", "Skipping payments when money is tight"], ans: 0 }
+    ]
+  },
+  {
+    id: "lesson3",
+    badge: "LESSON 3",
+    title: "Lesson 3: [Teammate Topic Name]",
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-3",
+    questions: [
+      { q: "7. [Lesson 3 - Insert Question 1 text here?]", opts: ["Option A (Correct Placeholder)", "Option B", "Option C", "Option D"], ans: 0 },
+      { q: "8. [Lesson 3 - Insert Question 2 text here?]", opts: ["Option A", "Option B (right)", "Option C", "Option D"], ans: 1 },
+      { q: "9. [Lesson 3 - Insert Question 3 text here?]", opts: ["Option A (Correct Placeholder)", "Option B", "Option C", "Option D"], ans: 0 }
+    ]
+  },
+  {
+    id: "lesson4",
+    badge: "LESSON 4",
+    title: "Lesson 4: [Teammate Topic Name]",
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-4",
+    questions: [
+      { q: "10. [Lesson 4 - Insert Question 1 text here?]", opts: ["Option A", "Option B", "Option C", "Option D(right)"], ans: 3 },
+      { q: "11. [Lesson 4 - Insert Question 2 text here?]", opts: ["Option A (Correct Placeholder)", "Option B", "Option C", "Option D"], ans: 0 },
+      { q: "12. [Lesson 4 - Insert Question 3 text here?]", opts: ["Option A", "Option B", "Option C(right)", "Option D"], ans: 2 }
+    ]
+  },
+  {
+    id: "lesson5",
+    badge: "LESSON 5",
+    title: "Lesson 5: [Teammate Topic Name]",
+    lessonUrl: "https://sites.google.com/illinois.edu/financialliteracy-digitalenvir/lessons/lesson-5",
+    questions: [
+      { q: "13. [Lesson 5 - Insert Question 1 text here?]", opts: ["Option A", "Option B(right)", "Option C", "Option D"], ans: 1 },
+      { q: "14. [Lesson 5 - Insert Question 2 text here?]", opts: ["Option A (Correct Placeholder)", "Option B", "Option C", "Option D"], ans: 0 },
+      { q: "15. [Lesson 5 - Insert Question 3 text here?]", opts: ["Option A (Correct Placeholder)", "Option B", "Option C", "Option D"], ans: 0 }
+    ]
+  }
+];
+
+const CAPSTONE = {
+  id: "tryit1",
+  title: "Practice What You've Learned (Try it 1)",
+  lessonUrl: "#" // Paste published "Try it 1" URL here
+};
+
+let state = JSON.parse(localStorage.getItem("finLitPlacementV3")) || { scores: null, done: {} };
+let picks = {};
+const LETTERS = ["A", "B", "C", "D"];
+
+function save() { localStorage.setItem("finLitPlacementV3", JSON.stringify(state)); }
+
+function render() {
+  const v = document.getElementById("view");
+  if (!state.scores) {
+    let h = '<div class="top-banner"><h2>Placement Test</h2></div><p>Answer the questions below to see which lessons you should complete first.</p>';
+    TOPICS.forEach((t, ti) => {
+      t.questions.forEach((item, qi) => {
+        const key = ti + "_" + qi;
+        h += '<div class="q-card"><div class="pill">' + t.badge + '</div><p class="q-title">' + item.q + '</p>';
+        item.opts.forEach((o, oi) => {
+          const sel = picks[key] === oi ? "selected" : "";
+          h += '<div class="opt-row ' + sel + '" onclick="pick(\'' + key + '\',' + oi + ')"><div class="opt-letter">' + LETTERS[oi] + '</div><div>' + o + '</div></div>';
+        });
+        h += '</div>';
+      });
+    });
+    h += '<p id="err" style="color:#dc2626;font-weight:700;display:none;">Please select an answer for every question before submitting!</p>';
+    h += '<button class="btn-main" onclick="grade()">Submit Placement Test</button>';
+    v.innerHTML = h;
+  } else {
+    let h = '<div class="top-banner"><h2>Your Recommended Study Plan</h2></div><p style="font-size:14px;color:#4b5563;margin-top:0;">Use the <b>Lessons</b> menu at the top of the site to visit your highlighted lessons, then click <b>Mark Lesson Complete</b> here to turn them green.</p>';
+    TOPICS.forEach(t => {
+      const sc = state.scores[t.id] || 0;
+      const isDone = !!state.done[t.id];
+      let cls = "green", label = "3/3 – Green: Good to go! You already know the basics and can skip ahead.";
+      if (isDone) { cls = "green"; label = "Completed ✓ (Initial Score: " + sc + "/3)"; }
+      else if (sc === 0) { cls = "red"; label = "0/3 – Red: Start from the beginning. Complete the full lesson and checkpoint quiz."; }
+      else if (sc === 1) { cls = "orange"; label = "1/3 – Orange: Review recommended. Read the lesson and try the checkpoint quiz."; }
+      else if (sc === 2) { cls = "yellow"; label = "2/3 – Yellow: Almost there. Skim definitions and take the checkpoint quiz."; }
+
+      h += '<div class="tracker-card ' + cls + '"><h3 style="margin:0 0 6px 0;">' + t.title + '</h3><p style="margin:0 0 8px 0;font-size:14px;">' + label + '</p>';
+      if (t.lessonUrl && t.lessonUrl !== "#") {
+        h += '<a class="btn-sm" href="' + t.lessonUrl + '" target="_blank">Open ' + t.title + ' ↗</a>';
+      } else {
+        h += '<span style="font-size:12px;color:#374151;display:inline-block;margin-right:10px;">👉 Open <b>' + t.title.split(":")[0] + '</b> in the top <b>Lessons ⌄</b> menu</span>';
+      }
+      h += '<button class="btn-sm" onclick="toggleDone(\'' + t.id + '\')">' + (isDone ? "Undo Complete" : "Mark Lesson Complete ✓") + '</button></div>';
+    });
+
+    const capDone = !!state.done[CAPSTONE.id];
+    h += '<div class="tracker-card ' + (capDone ? "green" : "neutral") + '"><h3 style="margin:0 0 6px 0;">' + CAPSTONE.title + '</h3><p style="margin:0 0 8px 0;font-size:14px;">Once your recommended lessons are green, test your skills in a real-world scenario.</p>';
+    if (CAPSTONE.lessonUrl && CAPSTONE.lessonUrl !== "#") {
+      h += '<a class="btn-sm" href="' + CAPSTONE.lessonUrl + '" target="_blank">Open Try it 1 ↗</a>';
+    } else {
+      h += '<span style="font-size:12px;color:#374151;display:inline-block;margin-right:10px;">👉 Click <b>Try it 1</b> in the top navigation bar</span>';
+    }
+    h += '<button class="btn-sm" onclick="toggleDone(\'' + CAPSTONE.id + '\')">' + (capDone ? "Undo Complete" : "Mark Complete ✓") + '</button></div>';
+
+    h += '<button class="btn-sm" style="margin-top:10px;" onclick="resetAll()">Retake Placement Test / Reset</button>';
+    v.innerHTML = h;
+  }
+}
+
+function pick(key, oi) { picks[key] = oi; render(); }
+
+function grade() {
+  let total = 0;
+  TOPICS.forEach(t => total += t.questions.length);
+  if (Object.keys(picks).length < total) { document.getElementById("err").style.display = "block"; return; }
+  state.scores = {};
+  TOPICS.forEach((t, ti) => {
+    let sc = 0;
+    t.questions.forEach((item, qi) => { if (picks[ti + "_" + qi] === item.ans) sc++; });
+    state.scores[t.id] = sc;
+    if (sc === 3) state.done[t.id] = true;
+  });
+  save();
+  render();
+}
+
+function toggleDone(id) { state.done[id] = !state.done[id]; save(); render(); }
+function resetAll() { localStorage.removeItem("finLitPlacementV3"); state = { scores: null, done: {} }; picks = {}; render(); }
+
+render();
+</script>
+</body>
+</html>
